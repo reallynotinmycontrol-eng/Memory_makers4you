@@ -150,3 +150,35 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Phones: iPhones zoom into any form field whose text is smaller than 16px.
+   Keep fields at 16px on small screens so checkout doesn't zoom. */
+@media (max-width: 1023px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Brand purple for the built-in Medusa buttons and links (cart, checkout,
+   account) instead of the default black and blue. */
+:root {
+  --button-inverted: rgba(124, 47, 130, 1);
+  --button-inverted-hover: rgba(94, 35, 99, 1);
+  --button-inverted-pressed: rgba(63, 24, 67, 1);
+  --buttons-inverted: 0px 0.75px 0px 0px rgba(255, 255, 255, 0.2) inset,
+    0px 1px 2px 0px rgba(0, 0, 0, 0.25), 0px 0px 0px 1px rgba(94, 35, 99, 1);
+  --buttons-inverted-focus: 0px 0.75px 0px 0px rgba(255, 255, 255, 0.2) inset,
+    0px 1px 2px 0px rgba(0, 0, 0, 0.25), 0px 0px 0px 1px rgba(94, 35, 99, 1),
+    0px 0px 0px 2px rgba(255, 255, 255, 1), 0px 0px 0px 4px rgba(142, 58, 156, 0.5);
+  --fg-interactive: rgba(124, 47, 130, 1);
+  --fg-interactive-hover: rgba(94, 35, 99, 1);
+  --bg-interactive: rgba(124, 47, 130, 1);
+  --border-interactive: rgba(124, 47, 130, 1);
+  --borders-interactive-with-active: 0px 0px 0px 4px rgba(142, 58, 156, 0.2),
+    0px 0px 0px 1px rgba(124, 47, 130, 1);
+  --borders-interactive-with-focus: 0px 1px 2px 0px rgba(63, 24, 67, 0.3),
+    0px 0px 0px 1px rgba(124, 47, 130, 1), 0px 0px 0px 2px rgba(255, 255, 255, 1),
+    0px 0px 0px 4px rgba(142, 58, 156, 0.5);
+}

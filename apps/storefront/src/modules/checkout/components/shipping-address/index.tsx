@@ -110,7 +110,7 @@ const ShippingAddress = ({
           />
         </Container>
       )}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 xsmall:grid-cols-2 gap-4">
         <Input
           label="First name"
           name="shipping_address.first_name"
@@ -179,6 +179,7 @@ const ShippingAddress = ({
           autoComplete="address-level1"
           value={formData["shipping_address.province"]}
           onChange={handleChange}
+          required
           data-testid="shipping-province-input"
         />
       </div>
@@ -191,7 +192,7 @@ const ShippingAddress = ({
           data-testid="billing-address-checkbox"
         />
       </div>
-      <div className="grid grid-cols-2 gap-4 mb-4">
+      <div className="grid grid-cols-1 xsmall:grid-cols-2 gap-4 mb-4">
         <Input
           label="Email"
           name="email"
@@ -204,11 +205,16 @@ const ShippingAddress = ({
           data-testid="shipping-email-input"
         />
         <Input
-          label="Phone"
+          label="Mobile number"
           name="shipping_address.phone"
+          type="tel"
+          inputMode="tel"
           autoComplete="tel"
+          pattern="(\+91)? ?[6-9][0-9]{4} ?[0-9]{5}"
+          title="Enter a 10-digit mobile number"
           value={formData["shipping_address.phone"]}
           onChange={handleChange}
+          required
           data-testid="shipping-phone-input"
         />
       </div>

@@ -17,14 +17,18 @@ export default async function Footer() {
     listCategoryTree(),
   ])
   const storeName =
-    settings.store_name || process.env.NEXT_PUBLIC_STORE_NAME || "MemoryMakers4U"
+    settings.store_name ||
+    process.env.NEXT_PUBLIC_STORE_NAME ||
+    "MemoryMakers4U"
 
   const socials = [
     { href: settings.instagram_url, label: "Instagram", Icon: InstagramIcon },
     { href: settings.facebook_url, label: "Facebook", Icon: FacebookIcon },
     { href: settings.youtube_url, label: "YouTube", Icon: YoutubeIcon },
     {
-      href: settings.whatsapp ? `https://wa.me/${settings.whatsapp.replace(/\D/g, "")}` : "",
+      href: settings.whatsapp
+        ? `https://wa.me/${settings.whatsapp.replace(/\D/g, "")}`
+        : "",
       label: "WhatsApp",
       Icon: WhatsappIcon,
     },
@@ -64,7 +68,10 @@ export default async function Footer() {
           <ul className="space-y-2 text-sm">
             {tree.slice(0, 8).map((c) => (
               <li key={c.id}>
-                <LocalizedClientLink href={`/categories/${c.handle}`} className="hover:text-white">
+                <LocalizedClientLink
+                  href={`/categories/${c.handle}`}
+                  className="hover:text-white"
+                >
                   {c.name}
                 </LocalizedClientLink>
               </li>
@@ -81,12 +88,18 @@ export default async function Footer() {
               </LocalizedClientLink>
             </li>
             <li>
-              <LocalizedClientLink href="/account/orders" className="hover:text-white">
+              <LocalizedClientLink
+                href="/account/orders"
+                className="hover:text-white"
+              >
                 Track my orders
               </LocalizedClientLink>
             </li>
             <li>
-              <LocalizedClientLink href="/wishlist" className="hover:text-white">
+              <LocalizedClientLink
+                href="/wishlist"
+                className="hover:text-white"
+              >
                 Wishlist
               </LocalizedClientLink>
             </li>
@@ -98,38 +111,48 @@ export default async function Footer() {
           </ul>
         </div>
 
-        <div>
-          <p className="mb-4 font-display text-lg text-white">Get in touch</p>
-          <ul className="space-y-3 text-sm">
-            {settings.address && (
-              <li className="flex gap-3">
-                <PinIcon size={18} className="mt-0.5 shrink-0 text-zari-300" />
-                <span className="whitespace-pre-line">{settings.address}</span>
-              </li>
-            )}
-            {settings.phone && (
-              <li className="flex gap-3">
-                <PhoneIcon size={18} className="shrink-0 text-zari-300" />
-                <a href={`tel:${settings.phone.replace(/\s/g, "")}`} className="hover:text-white">
-                  {settings.phone}
-                </a>
-              </li>
-            )}
-            {settings.email && (
-              <li className="flex gap-3">
-                <MailIcon size={18} className="shrink-0 text-zari-300" />
-                <a href={`mailto:${settings.email}`} className="hover:text-white">
-                  {settings.email}
-                </a>
-              </li>
-            )}
-            {!settings.address && !settings.phone && !settings.email && (
-              <li className="text-peacock-100/70">
-                Add your address, phone and email in Admin → Storefront → Settings.
-              </li>
-            )}
-          </ul>
-        </div>
+        {/* Shown only once an address, phone or email is filled in
+            (Admin → Storefront → Settings) */}
+        {(settings.address || settings.phone || settings.email) && (
+          <div>
+            <p className="mb-4 font-display text-lg text-white">Get in touch</p>
+            <ul className="space-y-3 text-sm">
+              {settings.address && (
+                <li className="flex gap-3">
+                  <PinIcon
+                    size={18}
+                    className="mt-0.5 shrink-0 text-zari-300"
+                  />
+                  <span className="whitespace-pre-line">
+                    {settings.address}
+                  </span>
+                </li>
+              )}
+              {settings.phone && (
+                <li className="flex gap-3">
+                  <PhoneIcon size={18} className="shrink-0 text-zari-300" />
+                  <a
+                    href={`tel:${settings.phone.replace(/\s/g, "")}`}
+                    className="hover:text-white"
+                  >
+                    {settings.phone}
+                  </a>
+                </li>
+              )}
+              {settings.email && (
+                <li className="flex gap-3">
+                  <MailIcon size={18} className="shrink-0 text-zari-300" />
+                  <a
+                    href={`mailto:${settings.email}`}
+                    className="hover:text-white"
+                  >
+                    {settings.email}
+                  </a>
+                </li>
+              )}
+            </ul>
+          </div>
+        )}
       </div>
 
       <div className="border-t border-white/10">

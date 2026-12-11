@@ -89,7 +89,7 @@ export default function ProductActions({
       params.delete("v_id")
     }
 
-    router.replace(pathname + "?" + params.toString())
+    router.replace(pathname + "?" + params.toString(), { scroll: false })
   }, [selectedVariant, isValidVariant])
 
   // check if the selected variant is in stock
@@ -164,7 +164,11 @@ export default function ProductActions({
         </div>
 
         <div className="flex items-center gap-3 pt-2">
-          <div className="flex h-12 items-center rounded-full border border-grey-20" role="group" aria-label="Quantity">
+          <div
+            className="flex h-12 items-center rounded-full border border-grey-20"
+            role="group"
+            aria-label="Quantity"
+          >
             <button
               type="button"
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
@@ -174,7 +178,10 @@ export default function ProductActions({
             >
               −
             </button>
-            <span className="w-8 text-center text-sm font-bold" aria-live="polite">
+            <span
+              className="w-8 text-center text-sm font-bold"
+              aria-live="polite"
+            >
               {quantity}
             </span>
             <button
@@ -204,7 +211,9 @@ export default function ProductActions({
               : added
               ? "Added to cart"
               : !selectedVariant
-              ? `Choose ${(product.options?.[0]?.title ?? "an option").toLowerCase()}`
+              ? `Choose ${(
+                  product.options?.[0]?.title ?? "an option"
+                ).toLowerCase()}`
               : !inStock || !isValidVariant
               ? "Out of stock"
               : "Add to cart"}
