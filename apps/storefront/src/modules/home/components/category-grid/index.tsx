@@ -12,16 +12,19 @@ export default function CategoryGrid({
   title,
   subtitle,
   tiles,
+  embedded = false,
 }: {
   title?: string
   subtitle?: string | null
   tiles: CategoryTile[]
   viewAllHref?: string
+  /** Inside a page that already has its own container and heading */
+  embedded?: boolean
 }) {
   if (!tiles.length) return null
 
   return (
-    <section className="content-container py-10 small:py-14">
+    <section className={embedded ? "pb-6" : "content-container py-10 small:py-14"}>
       {title && <SectionHeading title={title} subtitle={subtitle} />}
       <ul className="grid grid-cols-2 gap-x-4 gap-y-7 xsmall:grid-cols-3 small:grid-cols-6 small:gap-x-9 small:gap-y-10">
         {tiles.map((t) => (

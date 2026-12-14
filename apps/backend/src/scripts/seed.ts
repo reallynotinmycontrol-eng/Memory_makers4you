@@ -1,9 +1,5 @@
 import { CreateInventoryLevelInput, ExecArgs } from "@medusajs/framework/types"
-import {
-  ContainerRegistrationKeys,
-  Modules,
-  ProductStatus,
-} from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import {
   createApiKeysWorkflow,
   createInventoryLevelsWorkflow,
@@ -22,15 +18,9 @@ import {
 import { STORE_CONTENT_MODULE } from "../modules/store-content"
 import StoreContentModuleService from "../modules/store-content/service"
 import { CATEGORY_TREE, PRODUCTS } from "./catalog"
+import { categoryIsActive, productInput, slugify } from "./catalog-input"
 
 const STORE_NAME = process.env.STORE_NAME || "MemoryMakers4U"
-
-const slugify = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/&/g, " ")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
 
 export default async function seedCraftStore({ container }: ExecArgs) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
@@ -227,7 +217,7 @@ export default async function seedCraftStore({ container }: ExecArgs) {
         description: c.description,
         // Hidden while all its items are unpriced drafts; switch on in
         // Admin → Categories once they are priced and published.
-        is_active: PRODUCTS.some((p) => !p.draft && p.categories.includes(c.name)),
+        is_active: categoryIsActive(c.name),
         rank: i,
       })),
     },
@@ -239,7 +229,7 @@ export default async function seedCraftStore({ container }: ExecArgs) {
       name,
       handle: slugify(name),
       parent_category_id: parent.id,
-      is_active: true,
+      is_active: categoryIsActive(name),
       rank: i,
     }))
   })
@@ -260,32 +250,13 @@ export default async function seedCraftStore({ container }: ExecArgs) {
 
   // --------------------------------------------------------- products
   logger.info(`Creating ${PRODUCTS.length} products…`)
-  const products = PRODUCTS.map((p) => {
-    const handle = slugify(p.title)
-    const skuBase = handle.toUpperCase()
-
-    return {
-      title: p.title,
-      handle,
-      description: p.description,
-      // Items without a price in the sheet stay hidden until priced in Admin.
-      status: p.draft ? ProductStatus.DRAFT : ProductStatus.PUBLISHED,
-      category_ids: p.categories.map(categoryId),
-      shipping_profile_id: shippingProfile.id,
-      sales_channels: [{ id: salesChannel.id }],
-      options: p.options,
-      variants: p.variants.map((v) => {
-        const values = Object.values(v.options)
-        return {
-          title: values.join(" / "),
-          sku: [skuBase, ...values.map((x) => slugify(x).toUpperCase())].join("-"),
-          options: v.options,
-          prices:
-            v.price === undefined ? [] : [{ amount: v.price, currency_code: "inr" }],
-        }
-      }),
-    }
-  })
+  const products = PRODUCTS.map((p) =>
+    productInput(p, {
+      categoryId,
+      shippingProfileId: shippingProfile.id,
+      salesChannelId: salesChannel.id,
+    })
+  )
 
   await createProductsWorkflow(container).run({ input: { products } })
 

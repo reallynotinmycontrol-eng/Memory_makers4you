@@ -39,11 +39,14 @@ export function sortProducts(
   }
 
   if (sortBy === "created_at") {
-    sortedProducts.sort((a, b) => {
-      return (
-        new Date(b.created_at!).getTime() - new Date(a.created_at!).getTime()
-      )
-    })
+    // Items added later in Admin come first, newest first; the catalogue
+    // items follow in the Excel sheet's order (saved as metadata.rank).
+    const rank = (p: HttpTypes.StoreProduct) => {
+      const r = Number((p.metadata as Record<string, unknown> | null)?.rank)
+      return Number.isFinite(r) ? r : -1
+    }
+    const time = (p: HttpTypes.StoreProduct) => new Date(p.created_at!).getTime()
+    sortedProducts.sort((a, b) => rank(a) - rank(b) || time(b) - time(a))
   }
 
   return sortedProducts

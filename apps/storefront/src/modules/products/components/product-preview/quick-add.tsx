@@ -13,10 +13,13 @@ export default function QuickAdd({
   handle,
   variantId,
   inStock,
+  chooseLabel = "Choose options",
 }: {
   handle: string
   variantId?: string
   inStock: boolean
+  /** Button text when the customer must pick first, e.g. "Choose pack" */
+  chooseLabel?: string
 }) {
   const { countryCode } = useParams()
   const router = useRouter()
@@ -37,7 +40,7 @@ export default function QuickAdd({
         href={`/products/${handle}`}
         className={`${base} border border-peacock-700 text-peacock-700 hover:bg-peacock-50`}
       >
-        Choose options
+        {chooseLabel}
       </LocalizedClientLink>
     )
   }

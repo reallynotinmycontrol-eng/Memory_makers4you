@@ -12,8 +12,22 @@ export type SeedCategory = {
 }
 
 /**
+ * Sub-categories, so a big category can be browsed in simple steps
+ * (Kundans → Ceramic Gold Kundans → Ceramic Gold Heart Kundans).
+ */
+const SUBCATEGORIES: Record<string, string[]> = {
+  Kundans: [
+    "White Glass Kundans",
+    "Gold Glass Kundans",
+    "Ceramic White Kundans",
+    "Ceramic Gold Kundans",
+    "Colour Glass Kundans",
+  ],
+}
+
+/**
  * The categories exactly as they appear in the Excel sheet, in the same
- * order. They are all top-level (no sub-categories).
+ * order, with the sub-categories above.
  */
 export const CATEGORY_TREE: SeedCategory[] = [
   "Kundans",
@@ -55,7 +69,7 @@ export const CATEGORY_TREE: SeedCategory[] = [
   "Stencils",
   "Glue Pen",
   "Jasmine Buds",
-].map((name) => ({ name, children: [] }))
+].map((name) => ({ name, children: SUBCATEGORIES[name] ?? [] }))
 
 export type SeedVariant = {
   /** Option title → value, e.g. { Shape: "Heart", Pack: "10 g" } */
@@ -92,49 +106,37 @@ const single = (
 })
 
 /**
- * A product where the customer picks one value (colour, size…), used where
- * the sheet lists colours or sizes under one item.
+ * Where the sheet lists several colours or sizes under one item, each one
+ * becomes its own product (e.g. "Red 3mm Clip Stone"), so customers see
+ * every colour as a photo instead of having to pick from a list.
  */
-const choice = (
+const each = (
   title: string,
   category: string,
-  optionTitle: string,
   values: string[],
   pack: string,
   price: number
-): SeedProduct => ({
-  title,
-  categories: [category],
-  description: `Sold per ${pack}. Choose your ${optionTitle.toLowerCase()}.`,
-  options: [
-    { title: optionTitle, values },
-    { title: "Pack", values: [pack] },
-  ],
-  variants: values.map((value) => ({
-    options: { [optionTitle]: value, Pack: pack },
-    price,
-  })),
-})
+): SeedProduct[] => values.map((v) => single(`${v} ${title}`, category, pack, price))
 
-/** Kundans: every shape comes in 10 g / 20 g / 50 g packs. */
-const kundan = (
-  title: string,
+/**
+ * Kundans: each kind (e.g. "Ceramic Gold Kundans") is a sub-category and
+ * each shape is its own product, e.g. "Ceramic Gold Heart Kundans", sold in
+ * 10 g / 20 g / 50 g packs.
+ */
+const kundans = (
+  kind: string,
   shapes: string[],
   prices: [number, number, number]
-): SeedProduct => {
+): SeedProduct[] => {
   const packs = ["10 g", "20 g", "50 g"]
-  return {
-    title,
-    categories: ["Kundans"],
-    description: "Choose your shape and pack size.",
-    options: [
-      { title: "Shape", values: shapes },
-      { title: "Pack", values: packs },
-    ],
-    variants: shapes.flatMap((shape) =>
-      packs.map((pack, i) => ({ options: { Shape: shape, Pack: pack }, price: prices[i] }))
-    ),
-  }
+  const prefix = kind.replace(/ Kundans$/, "")
+  return shapes.map((shape) => ({
+    title: `${prefix} ${shape} Kundans`,
+    categories: [kind],
+    description: "Choose your pack size.",
+    options: [{ title: "Pack", values: packs }],
+    variants: packs.map((pack, i) => ({ options: { Pack: pack }, price: prices[i] })),
+  }))
 }
 
 /**
@@ -155,15 +157,15 @@ const unpriced = (title: string, category: string): SeedProduct => ({
 // In the same order as the Excel sheet.
 export const PRODUCTS: SeedProduct[] = [
   // KUNDANS
-  kundan(
+  ...kundans(
     "White Glass Kundans",
     [
-      "S", "Square 4x4", "Rectangle 3x7", "Round 3mm", "Round 4mm", "Triangle 6x6",
+      "S Shape", "Square 4x4", "Rectangle 3x7", "Round 3mm", "Round 4mm", "Triangle 6x6",
       "Crown", "Star", "Diamond 8x4", "Eye 6K", "Heart", "Drop", "Half Moon",
     ],
     [15, 30, 70]
   ),
-  kundan(
+  ...kundans(
     "Gold Glass Kundans",
     [
       "Triangle", "Half Moon", "Heart", "Star", "Tilakam", "Rectangle", "Square",
@@ -171,17 +173,17 @@ export const PRODUCTS: SeedProduct[] = [
     ],
     [15, 30, 70]
   ),
-  kundan(
+  ...kundans(
     "Ceramic White Kundans",
     ["Triangle", "Drop", "Heart", "Rectangle", "6K Eye", "8K Eye", "3mm Round", "4mm Round", "Square"],
     [15, 30, 70]
   ),
-  kundan(
+  ...kundans(
     "Ceramic Gold Kundans",
     ["Triangle", "Drop", "Heart", "Rectangle", "6K Eye", "8K Eye", "3mm Round", "4mm Round", "Square"],
     [15, 30, 70]
   ),
-  kundan(
+  ...kundans(
     "Colour Glass Kundans",
     ["Crown", "Half Moon", "4mm Round", "Drop", "Heart", "Star", "Eye 6K", "Rectangle"],
     [20, 40, 90]
@@ -304,7 +306,7 @@ export const PRODUCTS: SeedProduct[] = [
   single("4mm Loreal Beads Yellow", "Loreal Beads", "10 g", 50),
 
   // SEQUINS
-  choice("Sequins", "Sequins", "Colour",
+  ...each("Sequins", "Sequins",
     ["Baby Pink", "Light Green", "Pink", "Purple", "Orange", "Sky Blue"], "10 g", 15),
 
   // MICRO POLLENS
@@ -314,19 +316,19 @@ export const PRODUCTS: SeedProduct[] = [
   single("2cm Pearl Flower Multicolour", "Pearl Flower", "1 pair", 6),
 
   // 3MM CLIP STONE
-  choice("3mm Clip Stone", "3mm Clip Stone", "Colour",
+  ...each("3mm Clip Stone", "3mm Clip Stone",
     ["Red", "Blue", "Green", "Rainbow", "Pink", "Sky Blue"], "5 g", 30),
 
   // HANGING BEADS
-  choice("Hanging Beads", "Hanging Beads", "Colour",
+  ...each("Hanging Beads", "Hanging Beads",
     ["Red", "Yellow", "White", "Green", "Purple", "Pink"], "10 pieces", 15),
 
   // 10X7MM RECTANGLE CLIP STONE
-  choice("10x7mm Rectangle Clip Stone", "10x7mm Rectangle Clip Stone", "Colour",
+  ...each("10x7mm Rectangle Clip Stone", "10x7mm Rectangle Clip Stone",
     ["Blue", "Pink", "Light Green", "Rainbow"], "1 piece", 6),
 
   // 10X8MM DROP CLIP STONE
-  choice("10x8mm Drop Clip Stone", "10x8mm Drop Clip Stone", "Colour",
+  ...each("10x8mm Drop Clip Stone", "10x8mm Drop Clip Stone",
     ["Gold", "Pink", "Blue", "Onion Pink"], "1 piece", 5),
 
   // CONNECTORS (no price in the sheet yet)
@@ -364,10 +366,10 @@ export const PRODUCTS: SeedProduct[] = [
   single("20mm Gold Sequins", "Gold Sequins", "10 g", 30),
 
   // STENCILS
-  choice("Parrot Stencil", "Stencils", "Size", ["Big", "Small"], "1 piece", 40),
-  choice("Elephant Stencil", "Stencils", "Size", ["Big", "Small"], "1 piece", 40),
-  choice("Lotus Stencil Model 1", "Stencils", "Size", ["Big", "Small"], "1 piece", 40),
-  choice("Butterfly Stencil", "Stencils", "Size", ["Big", "Small"], "1 piece", 40),
+  ...each("Parrot Stencil", "Stencils", ["Big", "Small"], "1 piece", 40),
+  ...each("Elephant Stencil", "Stencils", ["Big", "Small"], "1 piece", 40),
+  ...each("Lotus Stencil Model 1", "Stencils", ["Big", "Small"], "1 piece", 40),
+  ...each("Butterfly Stencil", "Stencils", ["Big", "Small"], "1 piece", 40),
   single("Lotus Stencil Model 2", "Stencils", "1 piece", 40),
   single("Baby Foot Stencil", "Stencils", "1 piece", 40),
   single("Peacock Stencil", "Stencils", "1 piece", 40),

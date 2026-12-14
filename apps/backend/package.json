@@ -13,6 +13,7 @@
     "build": "medusa build",
     "start": "medusa start",
     "seed": "medusa exec ./src/scripts/seed.ts",
+    "sync-catalog": "medusa exec ./src/scripts/sync-catalog.ts",
     "db:content": "medusa db:generate store_content",
     "db:migrate": "medusa db:migrate",
     "setup": "medusa db:generate store_content && medusa db:migrate && medusa exec ./src/scripts/seed.ts",

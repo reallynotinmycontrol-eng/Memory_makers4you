@@ -80,6 +80,11 @@ export default function ProductPreview({
             handle={product.handle!}
             variantId={singleVariant && variantInStock(singleVariant) ? singleVariant.id : undefined}
             inStock={inStock}
+            chooseLabel={
+              product.options?.length === 1
+                ? `Choose ${product.options[0].title.toLowerCase()}`
+                : undefined
+            }
           />
         </div>
       </div>

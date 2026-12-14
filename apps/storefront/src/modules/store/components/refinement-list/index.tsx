@@ -11,7 +11,7 @@ type RefinementListProps = {
 }
 
 const OPTIONS: { value: SortOptions; label: string }[] = [
-  { value: "created_at", label: "Newest first" },
+  { value: "created_at", label: "Shop order" },
   { value: "price_asc", label: "Price: low to high" },
   { value: "price_desc", label: "Price: high to low" },
 ]

@@ -5,7 +5,9 @@ An online store for jewellery-making and craft supplies.
 - **apps/backend** – Medusa v2.18 backend and **admin panel** (products, categories, orders, customers, discounts, plus a custom **Storefront** page for banners, homepage sections and site settings). Includes a **Razorpay** payment provider.
 - **apps/storefront** – Next.js storefront. Everything on it comes from the admin: menu, homepage, products, prices, stock, banners, announcement bar, contact details.
 
-Prices are in **INR**, entered **inclusive of GST**. The seed creates an India region, two shipping options (Standard ₹70, Express ₹150), the 39 categories and 117 items from the MemoryMakers4U Excel price list, exactly as listed there (`apps/backend/src/scripts/catalog.ts`; the 3 items with no price are saved as hidden drafts) with no photos (the store shows a placeholder until you upload your own).
+Prices are in **INR**, entered **inclusive of GST**. The seed creates an India region, two shipping options (Standard ₹70, Express ₹150), the 39 categories from the MemoryMakers4U Excel price list and their items (`apps/backend/src/scripts/catalog.ts`). Every shape, colour or size the sheet lists under one item is its own product, so customers pick from photos instead of option lists: Kundans has 5 sub-categories (White Glass, Gold Glass, Ceramic White, Ceramic Gold, Colour Glass) with one product per shape, each sold in 10 g / 20 g / 50 g packs; sequins, clip stones and hanging beads have one product per colour, and stencils one per size. That makes 189 items; the 3 with no price are saved as hidden drafts. No photos are included (the store shows a placeholder until you upload your own).
+
+After changing `catalog.ts` on a store that is already set up, run `npm run sync-catalog` in `apps/backend`. It adds new categories and products and removes the old combined ones, without touching orders, customers or settings.
 
 ---
 

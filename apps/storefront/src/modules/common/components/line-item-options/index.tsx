@@ -12,13 +12,19 @@ const LineItemOptions = ({
   "data-testid": dataTestid,
   "data-value": dataValue,
 }: LineItemOptionsProps) => {
+  // "Pack: 50 g" when the option names are loaded, else the variant title.
+  const named = (variant?.options ?? [])
+    .filter((o) => o?.option?.title && o.value)
+    .map((o) => `${o.option!.title}: ${o.value}`)
+  const label = named.length ? named.join(", ") : `Variant: ${variant?.title ?? ""}`
+
   return (
     <Text
       data-testid={dataTestid}
       data-value={dataValue}
       className="inline-block txt-medium text-ui-fg-subtle w-full overflow-hidden text-ellipsis"
     >
-      Variant: {variant?.title}
+      {label}
     </Text>
   )
 }

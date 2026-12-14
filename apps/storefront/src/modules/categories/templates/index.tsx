@@ -2,12 +2,11 @@ import { notFound } from "next/navigation"
 import { Suspense } from "react"
 
 import { getCategoryTiles } from "@lib/data/catalog"
+import CategoryGrid from "@modules/home/components/category-grid"
 import { getCategoryAndDescendantIds } from "@lib/data/categories"
 import { HttpTypes } from "@medusajs/types"
-import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import SkeletonProductGrid from "@modules/skeletons/templates/skeleton-product-grid"
 import ListingHeader from "@modules/store-ui/listing-header"
-import PlaceholderArt from "@modules/store-ui/placeholder-art"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 import PaginatedProducts from "@modules/store/templates/paginated-products"
 
@@ -39,37 +38,31 @@ export default async function CategoryTemplate({
     getCategoryAndDescendantIds(category.handle),
   ])
 
+  const crumbs = parents.map((c) => ({ label: c.name, href: `/categories/${c.handle}` }))
+
+  // A category with sub-categories (e.g. Kundans) shows them as big photo
+  // tiles to pick from, one simple step at a time, instead of every item.
+  if (subTiles.length > 0) {
+    return (
+      <div className="content-container py-8" data-testid="category-container">
+        <ListingHeader
+          title={category.name}
+          description={category.description || "Choose a type to see all its shapes."}
+          crumbs={crumbs}
+        />
+        <CategoryGrid tiles={subTiles} embedded />
+      </div>
+    )
+  }
+
   return (
     <div className="content-container py-8" data-testid="category-container">
       <ListingHeader
         title={category.name}
         description={category.description}
-        crumbs={parents.map((c) => ({ label: c.name, href: `/categories/${c.handle}` }))}
+        crumbs={crumbs}
         sortBy={sort}
       />
-
-      {subTiles.length > 0 && (
-        <ul className="no-scrollbar -mx-4 mb-8 flex gap-2 overflow-x-auto px-4 small:mx-0 small:flex-wrap small:px-0">
-          {subTiles.map((t) => (
-            <li key={t.id} className="shrink-0">
-              <LocalizedClientLink
-                href={`/categories/${t.handle}`}
-                className="flex items-center gap-2 rounded-full border border-grey-20 bg-white py-1.5 pl-1.5 pr-4 text-sm font-semibold text-ink hover:border-peacock-700 hover:text-peacock-700"
-              >
-                <span className="block h-8 w-8 overflow-hidden rounded-full bg-blush">
-                  {t.image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={t.image} alt="" className="h-full w-full object-cover" />
-                  ) : (
-                    <PlaceholderArt name={t.name} className="h-full w-full" />
-                  )}
-                </span>
-                {t.name}
-              </LocalizedClientLink>
-            </li>
-          ))}
-        </ul>
-      )}
 
       <Suspense fallback={<SkeletonProductGrid numberOfProducts={8} />}>
         <PaginatedProducts

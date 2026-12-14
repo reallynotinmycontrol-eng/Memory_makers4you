@@ -3,7 +3,10 @@ import RefinementList from "@modules/store/components/refinement-list"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 import { ChevronRight } from "./icons"
 
-/** Breadcrumb, title, description and sort control for product listings. */
+/**
+ * Breadcrumb, title, description and (for product listings) the sort
+ * control. Leave out sortBy on pages that only show category tiles.
+ */
 export default function ListingHeader({
   title,
   description,
@@ -13,7 +16,7 @@ export default function ListingHeader({
   title: string
   description?: string | null
   crumbs?: { label: string; href: string }[]
-  sortBy: SortOptions
+  sortBy?: SortOptions
 }) {
   return (
     <div className="mb-6">
@@ -46,7 +49,7 @@ export default function ListingHeader({
           </h1>
           {description && <p className="mt-2 max-w-2xl text-sm leading-6 text-grey-60">{description}</p>}
         </div>
-        <RefinementList sortBy={sortBy} data-testid="sort-by-container" />
+        {sortBy && <RefinementList sortBy={sortBy} data-testid="sort-by-container" />}
       </div>
     </div>
   )
