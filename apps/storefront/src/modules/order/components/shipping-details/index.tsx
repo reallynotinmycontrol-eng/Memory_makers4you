@@ -14,9 +14,9 @@ const ShippingDetails = ({ order }: ShippingDetailsProps) => {
       <Heading level="h2" className="flex flex-row text-3xl-regular my-6">
         Delivery
       </Heading>
-      <div className="flex items-start gap-x-8">
+      <div className="flex flex-col gap-6 xsmall:flex-row xsmall:items-start xsmall:gap-x-8">
         <div
-          className="flex flex-col w-1/3"
+          className="flex flex-col xsmall:w-1/3 min-w-0 break-words"
           data-testid="shipping-address-summary"
         >
           <Text className="txt-medium-plus text-ui-fg-base mb-1">
@@ -31,27 +31,32 @@ const ShippingDetails = ({ order }: ShippingDetailsProps) => {
             {order.shipping_address?.address_2}
           </Text>
           <Text className="txt-medium text-ui-fg-subtle">
-            {order.shipping_address?.postal_code},{" "}
             {order.shipping_address?.city}
+            {order.shipping_address?.province
+              ? `, ${order.shipping_address.province}`
+              : ""}{" "}
+            - {order.shipping_address?.postal_code}
           </Text>
           <Text className="txt-medium text-ui-fg-subtle">
-            {order.shipping_address?.country_code?.toUpperCase()}
+            {order.shipping_address?.country_code === "in"
+              ? "India"
+              : order.shipping_address?.country_code?.toUpperCase()}
           </Text>
         </div>
 
         <div
-          className="flex flex-col w-1/3 "
+          className="flex flex-col xsmall:w-1/3 min-w-0 break-words"
           data-testid="shipping-contact-summary"
         >
           <Text className="txt-medium-plus text-ui-fg-base mb-1">Contact</Text>
           <Text className="txt-medium text-ui-fg-subtle">
             {order.shipping_address?.phone}
           </Text>
-          <Text className="txt-medium text-ui-fg-subtle">{order.email}</Text>
+          <Text className="txt-medium text-ui-fg-subtle break-all">{order.email}</Text>
         </div>
 
         <div
-          className="flex flex-col w-1/3"
+          className="flex flex-col xsmall:w-1/3 min-w-0"
           data-testid="shipping-method-summary"
         >
           <Text className="txt-medium-plus text-ui-fg-base mb-1">Method</Text>

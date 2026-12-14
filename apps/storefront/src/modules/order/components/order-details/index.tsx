@@ -16,14 +16,14 @@ const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
   return (
     <div>
       <Text>
-        We have sent the order confirmation details to{" "}
+        Please keep your order number handy if you contact us about this
+        order. Your email:{" "}
         <span
-          className="text-ui-fg-medium-plus font-semibold"
+          className="text-ui-fg-medium-plus font-semibold break-all"
           data-testid="order-email"
         >
           {order.email}
         </span>
-        .
       </Text>
       <Text className="mt-2">
         Order date:{" "}

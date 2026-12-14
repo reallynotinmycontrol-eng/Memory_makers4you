@@ -1,7 +1,7 @@
 import React from "react"
 
 import { getStoreContent } from "@lib/data/content"
-import { MailIcon, PhoneIcon, WhatsappIcon } from "@modules/store-ui/icons"
+import { contactLinks } from "@modules/store-ui/contact-links"
 
 import AccountNav from "../components/account-nav"
 import { HttpTypes } from "@medusajs/types"
@@ -14,27 +14,7 @@ interface AccountLayoutProps {
 const AccountLayout = async ({ customer, children }: AccountLayoutProps) => {
   // Contact details come from Admin → Storefront → Settings.
   const { settings } = await getStoreContent()
-  const contacts = [
-    settings.whatsapp && {
-      href: `https://wa.me/${settings.whatsapp.replace(/\D/g, "")}`,
-      label: "Chat on WhatsApp",
-      Icon: WhatsappIcon,
-    },
-    settings.phone && {
-      href: `tel:${settings.phone.replace(/\s/g, "")}`,
-      label: settings.phone,
-      Icon: PhoneIcon,
-    },
-    settings.email && {
-      href: `mailto:${settings.email}`,
-      label: settings.email,
-      Icon: MailIcon,
-    },
-  ].filter(Boolean) as {
-    href: string
-    label: string
-    Icon: typeof PhoneIcon
-  }[]
+  const contacts = contactLinks(settings)
 
   return (
     <div className="flex-1 small:py-12" data-testid="account-page">
