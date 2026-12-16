@@ -11,3 +11,4 @@ apps/storefront/out
 *.log
 admin-login.txt
 .devcontainer/publishable-key.txt
+oracle-server-key.pub.txt
